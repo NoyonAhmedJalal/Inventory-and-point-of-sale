@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="StockFlow POS - inventory management, point of sale billing and daily sales reporting."
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <title>StockFlow POS — Inventory &amp; Point of Sale</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z" />
+        <path d="m4 8.5 8 4.5 8-4.5M12 13v7" />
+      </symbol>
+      <symbol id="i-dashboard" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2" />
+        <rect x="14" y="3" width="7" height="7" rx="2" />
+        <rect x="3" y="14" width="7" height="7" rx="2" />
+        <rect x="14" y="14" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24">
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="18" cy="20" r="1.5" />
+        <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6" />
+      </symbol>
+      <symbol id="i-package" viewBox="0 0 24 24">
+        <path d="m21 8-9-5-9 5 9 5 9-5Z" />
+        <path d="M3 8v8l9 5 9-5V8M12 13v8" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+        <path d="M9 8h6M9 12h6M9 16h3" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        <path d="M12 9v4M12 17h.01" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8 12 2.5 2.5L16 9" />
+      </symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24">
+        <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+        <rect x="6" y="14" width="12" height="7" rx="1" />
+      </symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol id="i-dollar" viewBox="0 0 24 24">
+        <path d="M12 2v20M17 6.5C16 5 14.5 4 12 4S8 5.4 8 8s2 3.5 4 4 4 1.3 4 4-1.8 4-4 4-4-1.1-5-2.5" />
+      </symbol>
+      <symbol id="i-card" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="3" />
+        <path d="M2 10h20M6 15h3" />
+      </symbol>
+      <symbol id="i-cash" viewBox="0 0 24 24">
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h.01M18 12h.01" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24">
+        <path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v14H5a2 2 0 0 1-2-2V5" />
+        <path d="M16 13h2" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 21a7 7 0 0 1 14 0M16 4.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6" />
+      </symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24">
+        <path d="m3 17 6-6 4 4 8-9" />
+        <path d="M15 6h6v6" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24">
+        <path d="M3 4h18v5H3V4ZM5 9v11h14V9M10 13h4" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7" />
+      </symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24">
+        <path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" />
+        <circle cx="7.5" cy="7.5" r="1.5" />
+      </symbol>
+      <symbol id="i-box" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M8 8h8v8H8z" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="3" />
+        <path d="M11 18h2" />
+      </symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24">
+        <path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="3" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m3 7 9 6 9-6" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 17l5-5-5-5M15 12H3" />
+        <path d="M14 3h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-4" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6L12 3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24">
+        <path d="M3 16V6h11v10M14 9h4l3 3v4h-7" />
+        <circle cx="7" cy="18" r="2" />
+        <circle cx="17" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 9-9M17 3l4 4M14 6l4 4" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5M11 18l-6-6 6-6" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="12" height="12" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+    </svg>
+
+    <div class="auth-shell" id="authScreen" hidden>
+      <section class="auth-showcase">
+        <div class="auth-brand">
+          <div class="brand-mark">
+            <svg class="icon"><use href="#i-logo"></use></svg>
+          </div>
+          <div class="brand-copy">
+            <strong>StockFlow</strong>
+            <span>POS &amp; Inventory</span>
+          </div>
+        </div>
+
+        <div class="auth-showcase-copy">
+          <span class="auth-eyebrow">Inventory &amp; point of sale</span>
+          <h1>Run your shop from one calm dashboard.</h1>
+          <p>
+            Ring up sales, watch stock levels and keep your team on the same page —
+            with clear roles and a protected admin workspace.
+          </p>
+          <ul class="auth-points">
+            <li><span class="auth-point-icon"><svg class="icon"><use href="#i-check"></use></svg></span> Fast POS billing with live stock updates</li>
+            <li><span class="auth-point-icon"><svg class="icon"><use href="#i-check"></use></svg></span> Role-based access for admins, managers and cashiers</li>
+            <li><span class="auth-point-icon"><svg class="icon"><use href="#i-check"></use></svg></span> Daily reports and printable receipts</li>
+          </ul>
+        </div>
+
+        <div class="auth-showcase-footer">
+          <span class="status-dot"></span>
+          <span>Secured with role-based access</span>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-card-head">
+            <div class="auth-mark">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+            </div>
+            <div>
+              <h2 id="authTitle">Welcome back</h2>
+              <p id="authSubtitle">Sign in to your StockFlow workspace.</p>
+            </div>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Authentication">
+            <button class="auth-tab active" type="button" data-auth-tab="login" role="tab" aria-selected="true">
+              Sign in
+            </button>
+            <button class="auth-tab" type="button" data-auth-tab="register" role="tab" aria-selected="false">
+              Create account
+            </button>
+          </div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="form-error" id="loginError"></div>
+            <div class="form-field">
+              <label for="loginEmail">Email address</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-mail"></use></svg>
+                <input id="loginEmail" name="email" type="email" autocomplete="email"
+                  placeholder="you@shop.com" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="loginPassword">Password</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-lock"></use></svg>
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password"
+                  placeholder="Your password" required />
+              </div>
+            </div>
+            <div class="auth-form-row">
+              <span class="auth-hint-left">Secure session sign-in</span>
+              <button class="link-btn" type="button" id="forgotLink">Forgot password?</button>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">
+              Sign in
+            </button>
+            <p class="auth-hint">Administrators sign in here to unlock the <strong>Admin panel</strong> and <strong>Audit logs</strong>. Use an administrator account created during setup, or one promoted by an existing admin.</p>
+            <p class="auth-hint"><a class="auth-store-link" href="/store.html"><svg class="icon"><use href="#i-globe"></use></svg> Visit the customer storefront</a></p>
+          </form>
+
+          <form id="registerForm" class="auth-form" hidden novalidate>
+            <div class="form-error" id="registerError"></div>
+            <div class="form-field">
+              <label for="registerName">Full name</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-user"></use></svg>
+                <input id="registerName" name="name" type="text" autocomplete="name"
+                  maxlength="80" placeholder="e.g. Maya Patel" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="registerEmail">Email address</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-mail"></use></svg>
+                <input id="registerEmail" name="email" type="email" autocomplete="email"
+                  placeholder="you@shop.com" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="registerPassword">Password</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-lock"></use></svg>
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password"
+                  minlength="8" placeholder="At least 8 characters" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="registerConfirm">Confirm password</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-lock"></use></svg>
+                <input id="registerConfirm" name="confirmPassword" type="password" autocomplete="new-password"
+                  minlength="8" placeholder="Repeat your password" required />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="registerSubmit">
+              Create account
+            </button>
+            <p class="auth-hint">The first account becomes the administrator. Later sign-ups start with cashier access and can be promoted from the admin panel.</p>
+          </form>
+
+          <form id="forgotForm" class="auth-form" hidden novalidate>
+            <div class="form-error" id="forgotError"></div>
+            <p class="auth-form-copy">
+              Enter the email address linked to your account and we will create a secure,
+              single-use password reset link.
+            </p>
+            <div class="form-field">
+              <label for="forgotEmail">Email address</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-mail"></use></svg>
+                <input id="forgotEmail" name="email" type="email" autocomplete="email"
+                  placeholder="you@shop.com" required />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="forgotSubmit">
+              Create reset link
+            </button>
+            <div class="reset-delivery" id="forgotDelivery" hidden>
+              <p>
+                <strong>Development reset link</strong>
+                No email provider is configured, so use the link below. It expires in
+                30 minutes and works once.
+              </p>
+              <a class="reset-delivery-link" id="forgotLinkOut" href="#" target="_blank" rel="noopener"></a>
+            </div>
+            <button class="link-btn auth-back" type="button" data-auth-back>
+              <svg class="icon"><use href="#i-arrow-left"></use></svg> Back to sign in
+            </button>
+          </form>
+
+          <form id="resetForm" class="auth-form" hidden novalidate>
+            <div class="form-error" id="resetError"></div>
+            <div class="form-success" id="resetSuccess"></div>
+            <p class="auth-form-copy">
+              Choose a new password for your account. All other signed-in devices will be
+              signed out.
+            </p>
+            <div class="form-field">
+              <label for="resetPassword">New password</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-key"></use></svg>
+                <input id="resetPassword" name="password" type="password" autocomplete="new-password"
+                  minlength="8" placeholder="At least 8 characters" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="resetConfirm">Confirm new password</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-lock"></use></svg>
+                <input id="resetConfirm" name="confirmPassword" type="password" autocomplete="new-password"
+                  minlength="8" placeholder="Repeat your new password" required />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="resetSubmit">
+              Reset password
+            </button>
+            <button class="link-btn auth-back" type="button" data-auth-back>
+              <svg class="icon"><use href="#i-arrow-left"></use></svg> Back to sign in
+            </button>
+          </form>
+        </div>
+        <p class="auth-footnote">StockFlow POS · Inventory, billing and daily reports</p>
+      </section>
+    </div>
+
+    <div class="app-shell" id="app" hidden>
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="icon"><use href="#i-logo"></use></svg>
+          </div>
+          <div class="brand-copy">
+            <strong>StockFlow</strong>
+            <span>POS &amp; Inventory</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <p class="nav-label">Workspace</p>
+          <a class="nav-link" href="#dashboard" data-nav="dashboard">
+            <svg class="icon"><use href="#i-dashboard"></use></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" href="#pos" data-nav="pos">
+            <svg class="icon"><use href="#i-cart"></use></svg>
+            <span>Point of Sale</span>
+            <span class="nav-pill">POS</span>
+          </a>
+          <a class="nav-link" href="#products" data-nav="products">
+            <svg class="icon"><use href="#i-package"></use></svg>
+            <span>Products &amp; Stock</span>
+          </a>
+
+          <p class="nav-label">Reports</p>
+          <a class="nav-link" href="#sales" data-nav="sales">
+            <svg class="icon"><use href="#i-receipt"></use></svg>
+            <span>Sales History</span>
+          </a>
+          <a class="nav-link" href="#reports" data-nav="reports">
+            <svg class="icon"><use href="#i-chart"></use></svg>
+            <span>Daily Report</span>
+          </a>
+
+          <p class="nav-label" id="storeNavLabel" hidden>Online store</p>
+          <a class="nav-link" href="#orders" data-nav="orders" id="ordersNavLink" hidden>
+            <svg class="icon"><use href="#i-truck"></use></svg>
+            <span>Orders</span>
+          </a>
+          <a class="nav-link" href="/store.html" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-globe"></use></svg>
+            <span>View storefront</span>
+          </a>
+
+          <p class="nav-label" id="adminNavLabel" hidden>Administration</p>
+          <a class="nav-link" href="#admin" data-nav="admin" id="adminNavLink" hidden>
+            <svg class="icon"><use href="#i-shield"></use></svg>
+            <span>Admin panel</span>
+            <span class="nav-pill">Admin</span>
+          </a>
+          <a class="nav-link" href="#audit" data-nav="audit" id="auditNavLink" hidden>
+            <svg class="icon"><use href="#i-history"></use></svg>
+            <span>Audit logs</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-alert" id="sidebarAlert">
+          <div class="sidebar-alert-icon">
+            <svg class="icon"><use href="#i-alert"></use></svg>
+          </div>
+          <div>
+            <strong id="sidebarAlertTitle">Stock health</strong>
+            <p id="sidebarAlertText">Loading inventory status…</p>
+          </div>
+          <button class="sidebar-alert-link" type="button" id="reviewStockBtn">
+            Review <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>System online</span>
+          <span class="version">v1.0</span>
+        </div>
+      </aside>
+
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="icon-btn menu-btn"
+              type="button"
+              id="menuBtn"
+              aria-label="Open navigation"
+            >
+              <svg class="icon"><use href="#i-menu"></use></svg>
+            </button>
+            <div>
+              <h1 id="pageTitle">Dashboard</h1>
+              <p id="pageSubtitle">A live overview of your shop today.</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="date-chip">
+              <svg class="icon"><use href="#i-calendar"></use></svg>
+              <span id="todayChip"></span>
+            </div>
+            <button class="btn btn-primary" type="button" id="quickSaleBtn">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              New sale
+            </button>
+
+            <div class="user-menu" id="userMenu">
+              <button class="user-chip" type="button" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+                <span class="user-avatar" id="userAvatar">SF</span>
+                <span class="user-chip-copy">
+                  <strong id="userChipName">Account</strong>
+                  <small id="userChipRole">Signed in</small>
+                </span>
+                <svg class="icon user-chevron"><use href="#i-chevron-right"></use></svg>
+              </button>
+              <div class="user-dropdown" id="userDropdown" hidden>
+                <div class="user-dropdown-head">
+                  <span class="user-avatar lg" id="userDropdownAvatar">SF</span>
+                  <div>
+                    <strong id="userDropdownName">Account</strong>
+                    <span id="userDropdownEmail"></span>
+                  </div>
+                </div>
+                <button class="user-dropdown-item" type="button" id="profileBtn">
+                  <svg class="icon"><use href="#i-user"></use></svg>
+                  Profile &amp; security
+                </button>
+                <button class="user-dropdown-item" type="button" id="adminMenuBtn" hidden>
+                  <svg class="icon"><use href="#i-shield"></use></svg>
+                  Admin panel
+                </button>
+                <a class="user-dropdown-item" href="/store.html" target="_blank" rel="noopener">
+                  <svg class="icon"><use href="#i-globe"></use></svg>
+                  Customer storefront
+                </a>
+                <div class="user-dropdown-sep"></div>
+                <button class="user-dropdown-item danger" type="button" id="logoutBtn">
+                  <svg class="icon"><use href="#i-logout"></use></svg>
+                  Sign out
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="view" id="view-dashboard" data-view="dashboard">
+            <div id="dashboardContent" class="view-stack">
+              <div class="skeleton-grid">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+              </div>
+              <div class="skeleton skeleton-panel"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-pos" data-view="pos" hidden>
+            <div class="pos-layout">
+              <section class="pos-catalog">
+                <div class="pos-toolbar">
+                  <div class="search-field pos-search">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input
+                      type="search"
+                      id="posSearch"
+                      placeholder="Search products or scan SKU…"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    id="posRefreshBtn"
+                    title="Refresh products"
+                    aria-label="Refresh products"
+                  >
+                    <svg class="icon"><use href="#i-refresh"></use></svg>
+                  </button>
+                </div>
+                <div class="category-chips" id="posCategoryChips"></div>
+                <div class="pos-product-grid" id="posProductGrid"></div>
+              </section>
+
+              <aside class="cart-panel">
+                <div class="cart-header">
+                  <div>
+                    <h2>Current order</h2>
+                    <p id="cartItemCount">0 items</p>
+                  </div>
+                  <button class="text-btn danger" type="button" id="clearCartBtn">
+                    Clear
+                  </button>
+                </div>
+
+                <div class="cart-customer">
+                  <label class="field-label" for="cartCustomerName">Customer</label>
+                  <div class="input-with-icon">
+                    <svg class="icon"><use href="#i-users"></use></svg>
+                    <input
+                      type="text"
+                      id="cartCustomerName"
+                      placeholder="Walk-in customer"
+                      maxlength="80"
+                    />
+                  </div>
+                </div>
+
+                <div class="cart-items" id="cartItems"></div>
+
+                <div class="cart-summary">
+                  <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">$0.00</strong>
+                  </div>
+                  <div class="summary-row summary-input-row">
+                    <label for="cartDiscount">Discount</label>
+                    <div class="mini-input">
+                      <span>$</span>
+                      <input
+                        type="number"
+                        id="cartDiscount"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                        inputmode="decimal"
+                      />
+                    </div>
+                  </div>
+                  <div class="summary-row summary-input-row">
+                    <label for="cartTaxRate">Tax rate</label>
+                    <div class="mini-input">
+                      <input
+                        type="number"
+                        id="cartTaxRate"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="0"
+                        inputmode="decimal"
+                      />
+                      <span>%</span>
+                    </div>
+                  </div>
+                  <div class="summary-row muted-row">
+                    <span>Tax</span>
+                    <span id="cartTax">$0.00</span>
+                  </div>
+                  <div class="summary-row total-row">
+                    <span>Total</span>
+                    <strong id="cartTotal">$0.00</strong>
+                  </div>
+                </div>
+
+                <div class="payment-block">
+                  <span class="field-label">Payment method</span>
+                  <div class="payment-methods" id="paymentMethods">
+                    <button class="payment-method active" type="button" data-method="cash">
+                      <svg class="icon"><use href="#i-cash"></use></svg>
+                      Cash
+                    </button>
+                    <button class="payment-method" type="button" data-method="card">
+                      <svg class="icon"><use href="#i-card"></use></svg>
+                      Card
+                    </button>
+                    <button class="payment-method" type="button" data-method="upi">
+                      <svg class="icon"><use href="#i-phone"></use></svg>
+                      UPI
+                    </button>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-lg charge-btn" type="button" id="chargeBtn">
+                  <svg class="icon"><use href="#i-receipt"></use></svg>
+                  Charge <span id="chargeAmount">$0.00</span>
+                </button>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-products" data-view="products" hidden>
+            <div class="section-toolbar">
+              <div class="search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input
+                  type="search"
+                  id="productSearch"
+                  placeholder="Search name, SKU or category…"
+                  autocomplete="off"
+                />
+              </div>
+              <select class="select" id="productCategory" aria-label="Filter by category">
+                <option value="All">All categories</option>
+              </select>
+              <select class="select" id="productStockFilter" aria-label="Filter by stock">
+                <option value="all">All stock</option>
+                <option value="low">Low stock</option>
+                <option value="out">Out of stock</option>
+                <option value="healthy">Healthy stock</option>
+              </select>
+              <label class="check-control">
+                <input type="checkbox" id="showArchived" />
+                <span>Show archived</span>
+              </label>
+              <button class="btn btn-primary push-right" type="button" id="addProductBtn">
+                <svg class="icon"><use href="#i-plus"></use></svg>
+                Add product
+              </button>
+            </div>
+
+            <div class="mini-stats" id="productStatsStrip"></div>
+
+            <div class="panel table-panel">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>In stock</th>
+                      <th>Status</th>
+                      <th class="align-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="productsEmpty" hidden>
+                <div class="empty-icon"><svg class="icon"><use href="#i-package"></use></svg></div>
+                <h3>No products found</h3>
+                <p>Try a different filter or add your first product.</p>
+              </div>
+              <div class="table-footer">
+                <span id="productsResultCount"></span>
+                <div class="pagination" id="productsPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-sales" data-view="sales" hidden>
+            <div class="section-toolbar">
+              <div class="search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input
+                  type="search"
+                  id="salesSearch"
+                  placeholder="Search invoice or customer…"
+                  autocomplete="off"
+                />
+              </div>
+              <input
+                class="input date-input"
+                type="date"
+                id="salesDate"
+                aria-label="Filter sales by date"
+              />
+              <select class="select" id="salesPayment" aria-label="Filter by payment method">
+                <option value="">All payments</option>
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+                <option value="upi">UPI</option>
+                <option value="bank">Bank</option>
+              </select>
+              <button class="btn btn-secondary" type="button" id="clearSalesFilters">
+                Clear filters
+              </button>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice</th>
+                      <th>Date &amp; time</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Payment</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th class="align-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="salesEmpty" hidden>
+                <div class="empty-icon"><svg class="icon"><use href="#i-receipt"></use></svg></div>
+                <h3>No sales found</h3>
+                <p>Sales will appear here after you complete an order.</p>
+              </div>
+              <div class="table-footer">
+                <span id="salesResultCount"></span>
+                <div class="pagination" id="salesPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-reports" data-view="reports" hidden>
+            <div class="section-toolbar">
+              <div class="report-date-control">
+                <label class="field-label" for="reportDate">Report date</label>
+                <input class="input date-input" type="date" id="reportDate" />
+              </div>
+              <button class="btn btn-secondary" type="button" id="reportTodayBtn">
+                Today
+              </button>
+              <button class="btn btn-primary push-right" type="button" id="printReportBtn">
+                <svg class="icon"><use href="#i-printer"></use></svg>
+                Print report
+              </button>
+            </div>
+            <div id="reportContent" class="view-stack">
+              <div class="skeleton skeleton-panel"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-admin" data-view="admin" hidden>
+            <div id="adminContent" class="view-stack">
+              <div class="skeleton-grid">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+              </div>
+              <div class="skeleton skeleton-panel"></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-orders" data-view="orders" hidden>
+            <div class="section-toolbar">
+              <div class="search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input
+                  type="search"
+                  id="ordersSearch"
+                  placeholder="Search order number, customer or phone…"
+                  autocomplete="off"
+                />
+              </div>
+              <select class="select" id="ordersStatus" aria-label="Filter by order status">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <select class="select" id="ordersPayment" aria-label="Filter by payment status">
+                <option value="">All payments</option>
+                <option value="pending">Payment pending</option>
+                <option value="paid">Paid</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+              </select>
+              <button class="btn btn-secondary" type="button" id="clearOrderFilters">
+                Clear filters
+              </button>
+            </div>
+
+            <div class="mini-stats" id="ordersStatsStrip"></div>
+
+            <div class="panel table-panel">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Placed</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Payment</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th class="align-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="ordersEmpty" hidden>
+                <div class="empty-icon"><svg class="icon"><use href="#i-truck"></use></svg></div>
+                <h3>No online orders yet</h3>
+                <p>Orders placed on the customer storefront will appear here.</p>
+              </div>
+              <div class="table-footer">
+                <span id="ordersResultCount"></span>
+                <div class="pagination" id="ordersPagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-audit" data-view="audit" hidden>
+            <div class="section-toolbar">
+              <div class="search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input
+                  type="search"
+                  id="auditSearch"
+                  placeholder="Search actor, action or description…"
+                  autocomplete="off"
+                />
+              </div>
+              <select class="select" id="auditAction" aria-label="Filter by action">
+                <option value="">All actions</option>
+              </select>
+              <select class="select" id="auditEntity" aria-label="Filter by entity">
+                <option value="">All entities</option>
+              </select>
+              <button class="btn btn-secondary" type="button" id="clearAuditFilters">
+                Clear filters
+              </button>
+            </div>
+
+            <div class="audit-note">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+              <p>
+                Every sensitive action is recorded with the signed-in user, time and IP
+                address. Entries are append-only.
+              </p>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-wrap">
+                <table class="data-table audit-table">
+                  <thead>
+                    <tr>
+                      <th>When</th>
+                      <th>Actor</th>
+                      <th>Action</th>
+                      <th>Description</th>
+                      <th>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditTableBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="auditEmpty" hidden>
+                <div class="empty-icon"><svg class="icon"><use href="#i-history"></use></svg></div>
+                <h3>No audit entries found</h3>
+                <p>Activity will be recorded as your team uses the system.</p>
+              </div>
+              <div class="table-footer">
+                <span id="auditResultCount"></span>
+                <div class="pagination" id="auditPagination"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-root" id="modalRoot"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="print-root" id="printRoot"></div>
+
+    <noscript>
+      <div class="noscript">StockFlow POS requires JavaScript to be enabled.</div>
+    </noscript>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

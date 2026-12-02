@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Shop fresh pantry staples, drinks and everyday essentials from the StockFlow online store."
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <title>StockFlow Store — Everyday essentials, delivered</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/store.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z" />
+        <path d="m4 8.5 8 4.5 8-4.5M12 13v7" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.4-3.4" />
+      </symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24">
+        <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6" />
+        <circle cx="10" cy="20" r="1.2" />
+        <circle cx="18" cy="20" r="1.2" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24">
+        <path d="M3 16V6h11v10M14 9h4l3 3v4h-7" />
+        <circle cx="7" cy="18" r="2" />
+        <circle cx="17" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6L12 3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-card" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="3" />
+        <path d="M2 10h20" />
+      </symbol>
+      <symbol id="i-cash" viewBox="0 0 24 24">
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h.01M18 12h.01" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5L20 7" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m3 7 9 6 9-6" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 5 5L15 12l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </symbol>
+      <symbol id="i-package" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+        <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16h.01" />
+      </symbol>
+    </svg>
+
+    <div class="announcement">
+      <span class="announcement-dot"></span>
+      <span id="announcementText">Free delivery on orders over $50 · Secure checkout</span>
+      <a href="#track">Track an order <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+
+    <header class="store-header" id="storeHeader">
+      <div class="container header-inner">
+        <a class="brand" href="#" aria-label="StockFlow Store home">
+          <span class="brand-mark"><svg class="icon"><use href="#i-logo"></use></svg></span>
+          <span class="brand-copy">
+            <strong>StockFlow</strong>
+            <span>Everyday store</span>
+          </span>
+        </a>
+
+        <nav class="header-nav" aria-label="Store navigation">
+          <a href="#shop">Shop</a>
+          <a href="#categories">Categories</a>
+          <a href="#track">Track order</a>
+          <a href="#why">Why us</a>
+        </nav>
+
+        <div class="header-actions">
+          <label class="header-search" for="headerSearch">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <input id="headerSearch" type="search" placeholder="Search the store…" autocomplete="off" />
+          </label>
+
+          <a class="staff-link" href="/" title="Staff &amp; admin sign in">
+            <svg class="icon"><use href="#i-user"></use></svg>
+            <span>Staff</span>
+          </a>
+
+          <button class="cart-button" type="button" id="cartButton" aria-label="Open shopping cart">
+            <svg class="icon"><use href="#i-cart"></use></svg>
+            <span class="cart-button-label">Cart</span>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Fresh stock, delivered daily</span>
+            <h1>Good things for your pantry, <em>without the queue.</em></h1>
+            <p>
+              Shop curated coffee, tea, pantry staples and everyday essentials from your
+              local StockFlow shop. Real-time stock, honest prices and delivery to your door.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#shop">
+                Shop the collection
+                <svg class="icon"><use href="#i-arrow-right"></use></svg>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="#track">
+                <svg class="icon"><use href="#i-package"></use></svg>
+                Track my order
+              </a>
+            </div>
+            <div class="hero-trust">
+              <span><svg class="icon"><use href="#i-truck"></use></svg> Free over $50</span>
+              <span><svg class="icon"><use href="#i-shield"></use></svg> Secure checkout</span>
+              <span><svg class="icon"><use href="#i-check"></use></svg> Live stock</span>
+            </div>
+          </div>
+
+          <div class="hero-stage" aria-hidden="true">
+            <div class="hero-glow"></div>
+            <div class="hero-card hero-card-main">
+              <div class="hero-card-art">
+                <span class="hero-art-circle"></span>
+                <span class="hero-art-letter">S</span>
+              </div>
+              <div class="hero-card-body">
+                <span class="mini-eyebrow">Today's pick</span>
+                <strong>Signature roast</strong>
+                <div class="hero-card-meta">
+                  <span>Freshly packed</span>
+                  <span class="hero-price">$24.50</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-card hero-card-float top">
+              <span class="float-icon"><svg class="icon"><use href="#i-truck"></use></svg></span>
+              <div>
+                <strong>Same-day dispatch</strong>
+                <span>Order before 2pm</span>
+              </div>
+            </div>
+            <div class="hero-card hero-card-float bottom">
+              <div class="float-rating">
+                <span>★★★★★</span>
+                <strong>4.9 / 5</strong>
+              </div>
+              <span class="float-note">Loved by 2,400+ local shoppers</span>
+            </div>
+            <div class="hero-sticker">
+              <span>FRESH</span>
+              <strong>DAILY</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-strip">
+        <div class="container trust-grid">
+          <article class="trust-item">
+            <span class="trust-icon"><svg class="icon"><use href="#i-truck"></use></svg></span>
+            <div><strong>Free local delivery</strong><span>On every order over $50</span></div>
+          </article>
+          <article class="trust-item">
+            <span class="trust-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
+            <div><strong>Safe &amp; secure</strong><span>Card details are never stored</span></div>
+          </article>
+          <article class="trust-item">
+            <span class="trust-icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+            <div><strong>Quick fulfilment</strong><span>Packed within one business day</span></div>
+          </article>
+          <article class="trust-item">
+            <span class="trust-icon"><svg class="icon"><use href="#i-package"></use></svg></span>
+            <div><strong>Live availability</strong><span>Stock synced with the shop</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="shop-section" id="shop">
+        <div class="container">
+          <div class="section-head" id="categories">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span> Shop the shelves</span>
+              <h2>Find your everyday favourites</h2>
+              <p>Live availability, updated the moment the shop counter sells an item.</p>
+            </div>
+            <div class="shop-tools">
+              <label class="search-box" for="shopSearch">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="shopSearch" type="search" placeholder="Search products or SKU…" autocomplete="off" />
+              </label>
+              <select id="shopSort" class="sort-select" aria-label="Sort products">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="category-bar" id="categoryBar" role="tablist" aria-label="Product categories"></div>
+
+          <div class="product-grid" id="productGrid" aria-live="polite">
+            <div class="product-card skeleton-card"></div>
+            <div class="product-card skeleton-card"></div>
+            <div class="product-card skeleton-card"></div>
+            <div class="product-card skeleton-card"></div>
+          </div>
+
+          <div class="empty-shop" id="emptyShop" hidden>
+            <span class="empty-shop-icon"><svg class="icon"><use href="#i-search"></use></svg></span>
+            <h3>No products match that search</h3>
+            <p>Try a different keyword or browse all categories.</p>
+            <button class="btn btn-secondary" type="button" id="resetShopBtn">Reset filters</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="why-section" id="why">
+        <div class="container why-grid">
+          <div class="why-copy">
+            <span class="eyebrow light"><span class="eyebrow-dot"></span> A better local shop</span>
+            <h2>From our shelves to your kitchen, handled with care.</h2>
+            <p>
+              Every order is picked by the same team that runs the store. If something is
+              out of stock, you will see it before you checkout — no surprises.
+            </p>
+            <ul class="why-list">
+              <li><span><svg class="icon"><use href="#i-check"></use></svg></span> Real-time inventory across the shop and website</li>
+              <li><span><svg class="icon"><use href="#i-check"></use></svg></span> Card payments validated securely, cash on delivery available</li>
+              <li><span><svg class="icon"><use href="#i-check"></use></svg></span> Order updates and a printable packing slip</li>
+            </ul>
+          </div>
+          <div class="why-panel">
+            <div class="why-stat"><strong>2.4k+</strong><span>happy local shoppers</span></div>
+            <div class="why-stat"><strong>24h</strong><span>average dispatch time</span></div>
+            <div class="why-stat"><strong>100%</strong><span>live stock accuracy</span></div>
+            <div class="why-quote">
+              <p>“Fresh coffee, fast delivery, and the order arrives exactly as it looked online.”</p>
+              <span>— A regular customer</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="track-section" id="track">
+        <div class="container track-grid">
+          <div class="track-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Order tracking</span>
+            <h2>Where’s my order?</h2>
+            <p>
+              Enter the order number from your confirmation and the email you used at
+              checkout. We will show the latest fulfilment status.
+            </p>
+            <div class="track-hint">
+              <svg class="icon"><use href="#i-package"></use></svg>
+              <span>Your order number starts with <strong>ORD-</strong> and is shown on the confirmation screen.</span>
+            </div>
+          </div>
+
+          <form class="track-card" id="trackForm" novalidate>
+            <div class="form-alert" id="trackError"></div>
+            <label class="field">
+              <span>Order number</span>
+              <input id="trackOrderNo" name="orderNo" type="text" placeholder="ORD-20260101-0001" autocomplete="off" required />
+            </label>
+            <label class="field">
+              <span>Email address</span>
+              <input id="trackEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+            </label>
+            <button class="btn btn-primary btn-block" type="submit" id="trackSubmit">
+              Track order
+              <svg class="icon"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <div class="track-result" id="trackResult" hidden></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="store-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#">
+            <span class="brand-mark"><svg class="icon"><use href="#i-logo"></use></svg></span>
+            <span class="brand-copy"><strong>StockFlow</strong><span>Everyday store</span></span>
+          </a>
+          <p>
+            A neighbourhood shop with a modern checkout. Inventory, billing and online
+            orders in one place.
+          </p>
+          <span class="footer-badge"><svg class="icon"><use href="#i-shield"></use></svg> Secure by design</span>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="#shop">All products</a>
+          <a href="#categories">Categories</a>
+          <a href="#track">Track an order</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#why">Delivery &amp; returns</a>
+          <a href="#track">Order help</a>
+          <a href="mailto:hello@stockflow.local">hello@stockflow.local</a>
+        </div>
+        <div class="footer-col">
+          <h4>Staff</h4>
+          <a href="/">Sign in to the dashboard</a>
+          <a href="/#admin">Admin panel</a>
+          <span class="footer-note">Staff accounts are managed by an administrator.</span>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="footerYear">2026</span> StockFlow POS. All rights reserved.</span>
+        <span>Demo storefront · card payments are simulated</span>
+      </div>
+    </footer>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+      <div class="drawer-head">
+        <div>
+          <h2>Your cart</h2>
+          <p id="drawerCount">0 items</p>
+        </div>
+        <button class="icon-button" type="button" id="closeDrawer" aria-label="Close cart">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="drawer-items" id="drawerItems"></div>
+
+      <div class="drawer-empty" id="drawerEmpty" hidden>
+        <span><svg class="icon"><use href="#i-cart"></use></svg></span>
+        <h3>Your cart is empty</h3>
+        <p>Add something from the shelves to get started.</p>
+        <button class="btn btn-secondary" type="button" id="continueShopping">Browse products</button>
+      </div>
+
+      <div class="drawer-footer" id="drawerFooter">
+        <div class="drawer-line"><span>Subtotal</span><strong id="drawerSubtotal">$0.00</strong></div>
+        <div class="drawer-line"><span>Shipping</span><strong id="drawerShipping">$0.00</strong></div>
+        <p class="drawer-note" id="drawerShippingNote"></p>
+        <div class="drawer-line total"><span>Total</span><strong id="drawerTotal">$0.00</strong></div>
+        <button class="btn btn-primary btn-lg btn-block" type="button" id="checkoutButton">
+          Checkout
+          <svg class="icon"><use href="#i-arrow-right"></use></svg>
+        </button>
+        <button class="link-button" type="button" id="clearCartButton">Clear cart</button>
+      </div>
+    </aside>
+
+    <div class="modal-backdrop" id="checkoutBackdrop" hidden>
+      <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+        <div class="checkout-head">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Secure checkout</span>
+            <h2 id="checkoutTitle">Complete your order</h2>
+          </div>
+          <button class="icon-button" type="button" id="closeCheckout" aria-label="Close checkout">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="checkout-body">
+          <form class="checkout-form" id="checkoutForm" novalidate>
+            <div class="form-alert" id="checkoutError"></div>
+
+            <section class="checkout-section">
+              <div class="checkout-section-head">
+                <span>1</span>
+                <div><h3>Contact details</h3><p>Where should we send the confirmation?</p></div>
+              </div>
+              <div class="field-grid">
+                <label class="field full">
+                  <span>Full name <em>*</em></span>
+                  <input id="customerName" name="name" type="text" maxlength="80" placeholder="Maya Patel" autocomplete="name" required />
+                </label>
+                <label class="field">
+                  <span>Email address <em>*</em></span>
+                  <input id="customerEmail" name="email" type="email" maxlength="160" placeholder="you@example.com" autocomplete="email" required />
+                </label>
+                <label class="field">
+                  <span>Phone number <em>*</em></span>
+                  <input id="customerPhone" name="phone" type="tel" maxlength="30" placeholder="+1 555 010 2020" autocomplete="tel" required />
+                </label>
+              </div>
+            </section>
+
+            <section class="checkout-section">
+              <div class="checkout-section-head">
+                <span>2</span>
+                <div><h3>Delivery address</h3><p>We deliver locally within one business day.</p></div>
+              </div>
+              <div class="field-grid">
+                <label class="field full">
+                  <span>Street address <em>*</em></span>
+                  <input id="customerAddress" name="address" type="text" maxlength="220" placeholder="221B Baker Street" autocomplete="street-address" required />
+                </label>
+                <label class="field">
+                  <span>City</span>
+                  <input id="customerCity" name="city" type="text" maxlength="80" placeholder="Springfield" autocomplete="address-level2" />
+                </label>
+                <label class="field">
+                  <span>Postal code</span>
+                  <input id="customerPostal" name="postalCode" type="text" maxlength="20" placeholder="12345" autocomplete="postal-code" />
+                </label>
+                <label class="field full">
+                  <span>Delivery notes</span>
+                  <input id="customerNote" name="note" type="text" maxlength="300" placeholder="Gate code, landmark, preferred time…" />
+                </label>
+              </div>
+            </section>
+
+            <section class="checkout-section">
+              <div class="checkout-section-head">
+                <span>3</span>
+                <div><h3>Payment</h3><p>Card payments are simulated in this demo.</p></div>
+              </div>
+
+              <div class="payment-options" role="radiogroup" aria-label="Payment method">
+                <label class="payment-option active">
+                  <input type="radio" name="paymentMethod" value="card" checked />
+                  <span class="payment-option-icon"><svg class="icon"><use href="#i-card"></use></svg></span>
+                  <span><strong>Card</strong><small>Validated demo gateway</small></span>
+                  <span class="payment-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="cod" />
+                  <span class="payment-option-icon"><svg class="icon"><use href="#i-cash"></use></svg></span>
+                  <span><strong>Cash on delivery</strong><small>Pay the courier</small></span>
+                  <span class="payment-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </label>
+              </div>
+
+              <div class="card-fields" id="cardFields">
+                <div class="field-grid">
+                  <label class="field full">
+                    <span>Card number <em>*</em></span>
+                    <input id="cardNumber" name="cardNumber" type="text" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="cc-number" />
+                  </label>
+                  <label class="field full">
+                    <span>Name on card <em>*</em></span>
+                    <input id="cardName" name="cardName" type="text" maxlength="80" placeholder="MAYA PATEL" autocomplete="cc-name" />
+                  </label>
+                  <label class="field">
+                    <span>Expiry <em>*</em></span>
+                    <input id="cardExpiry" name="expiry" type="text" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp" />
+                  </label>
+                  <label class="field">
+                    <span>CVV <em>*</em></span>
+                    <input id="cardCvv" name="cvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc" />
+                  </label>
+                </div>
+                <p class="secure-note">
+                  <svg class="icon"><use href="#i-shield"></use></svg>
+                  Demo gateway: card details are validated, never stored. Use any test-valid card.
+                </p>
+              </div>
+            </section>
+
+            <button class="btn btn-primary btn-lg btn-block place-order" type="submit" id="placeOrderButton">
+              Place order
+              <span id="placeOrderTotal">$0.00</span>
+            </button>
+            <p class="checkout-terms">By placing this order you agree to our demo delivery terms.</p>
+          </form>
+
+          <aside class="checkout-summary">
+            <h3>Order summary</h3>
+            <div class="checkout-summary-items" id="checkoutSummaryItems"></div>
+            <div class="checkout-summary-totals">
+              <div><span>Subtotal</span><strong id="checkoutSubtotal">$0.00</strong></div>
+              <div><span>Shipping</span><strong id="checkoutShipping">$0.00</strong></div>
+              <div class="grand"><span>Total</span><strong id="checkoutTotal">$0.00</strong></div>
+            </div>
+            <div class="checkout-perks">
+              <span><svg class="icon"><use href="#i-truck"></use></svg> Free delivery over $50</span>
+              <span><svg class="icon"><use href="#i-shield"></use></svg> Secure checkout</span>
+              <span><svg class="icon"><use href="#i-package"></use></svg> Live stock held for you</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="confirmationBackdrop" hidden>
+      <div class="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirmationTitle">
+        <div class="confirmation-icon"><svg class="icon"><use href="#i-check"></use></svg></div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Order confirmed</span>
+        <h2 id="confirmationTitle">Thank you for your order</h2>
+        <p class="confirmation-copy" id="confirmationCopy">We are preparing your order now.</p>
+        <div class="confirmation-card">
+          <div><span>Order number</span><strong id="confirmationOrderNo">—</strong></div>
+          <div><span>Total paid</span><strong id="confirmationTotal">$0.00</strong></div>
+          <div><span>Payment</span><strong id="confirmationPayment">—</strong></div>
+          <div><span>Delivery</span><strong id="confirmationStatus">Pending</strong></div>
+        </div>
+        <p class="confirmation-note">
+          Keep your order number safe. You can track progress any time from the
+          <a href="#track" id="confirmationTrackLink">order tracking</a> section.
+        </p>
+        <button class="btn btn-primary btn-block" type="button" id="confirmationClose">
+          Continue shopping
+        </button>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">The StockFlow store requires JavaScript to be enabled.</div>
+    </noscript>
+
+    <script type="module" src="/js/store.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+const express = require('express');
+const controller = require('../controllers/auditController');
+
+const router = express.Router();
+
+router.get('/', controller.listAuditLogs);
+
+module.exports = router;
