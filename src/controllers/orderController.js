@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
+const User = require('../models/User');
 const StockMovement = require('../models/StockMovement');
 const Counter = require('../models/Counter');
 const ApiError = require('../utils/ApiError');
@@ -145,7 +146,19 @@ const getStoreProducts = asyncHandler(async (req, res) => {
 
 const createOrder = asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const customer = validateCustomer(body.customer);
+  const account = req.user;
+
+  if (!account || account.role !== 'customer') {
+    throw new ApiError(403, 'Please sign in with a customer account to place an order.');
+  }
+
+  // The order always belongs to the signed-in customer. Contact details can be
+  // edited for this delivery, but the email can never be spoofed.
+  const customer = validateCustomer({
+    ...(body.customer || {}),
+    name: body.customer?.name || account.name,
+    email: account.email,
+  });
 
   if (!Array.isArray(body.items) || body.items.length === 0) {
     throw new ApiError(400, 'Add at least one product to your cart.');
@@ -244,6 +257,7 @@ const createOrder = asyncHandler(async (req, res) => {
 
     order = await Order.create({
       orderNo,
+      user: account._id,
       customer,
       items,
       subtotal,
@@ -303,13 +317,22 @@ const createOrder = asyncHandler(async (req, res) => {
         paymentMethod: order.paymentMethod,
         paymentStatus: order.paymentStatus,
       },
-      actor: {
-        name: order.customer.name,
-        email: order.customer.email,
-        role: 'customer',
-      },
+      actor: account,
     }
   );
+
+  // Remember the delivery details so the next checkout is prefilled.
+  const profileUpdate = {};
+  if (customer.phone) profileUpdate.phone = customer.phone;
+  if (customer.address) profileUpdate.address = customer.address;
+  if (customer.city) profileUpdate.city = customer.city;
+  if (customer.postalCode) profileUpdate.postalCode = customer.postalCode;
+
+  if (Object.keys(profileUpdate).length) {
+    await User.updateOne({ _id: account._id }, { $set: profileUpdate }).catch((error) => {
+      console.error('[customer profile update failed]', error);
+    });
+  }
 
   res.status(201).json({
     success: true,
@@ -343,6 +366,15 @@ const trackOrder = asyncHandler(async (req, res) => {
       statusHistory: order.statusHistory,
     },
   });
+});
+
+const listMyOrders = asyncHandler(async (req, res) => {
+  const orders = await Order.find({ user: req.user._id })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .lean();
+
+  res.json({ success: true, data: orders });
 });
 
 const listOrders = asyncHandler(async (req, res) => {
@@ -523,6 +555,7 @@ module.exports = {
   getStoreProducts,
   createOrder,
   trackOrder,
+  listMyOrders,
   listOrders,
   getOrder,
   updateOrderStatus,

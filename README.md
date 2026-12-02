@@ -9,9 +9,11 @@ It covers the full shop workflow: manage products and stock, sell through a POS 
 ## Features
 
 ### Accounts & access
-- Sign-in and sign-up pages with secure, HTTP-only session cookies
-- Three roles: **administrator**, **manager** and **cashier**
-- First account (or `ADMIN_EMAIL` / `ADMIN_PASSWORD` on first run) becomes the administrator
+- Separate customer and staff sign-in/sign-up flows with secure, HTTP-only session cookies
+- Four roles: **customer**, **administrator**, **manager** and **cashier**
+- Customer sign-up is public on the storefront; admin sign-up only accepts the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in `.env`
+- The first administrator is also created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` on first run
+- Customers cannot open the staff dashboard, admin panel or audit logs
 - Admin panel to create team accounts, change roles and enable/disable access
 - Profile page for updating your name, email and password
 - Forgot-password flow with single-use, 30-minute reset links
@@ -63,7 +65,9 @@ It covers the full shop workflow: manage products and stock, sell through a POS 
 - Print-friendly daily report
 
 ### Customer storefront
-- Standalone storefront at **`/store.html`** (no staff sign-in required)
+- Standalone storefront at **`/store.html`** with its own customer sign-in/sign-up
+- Customers must be signed in to place an order; browsing and tracking stay public
+- Customer account menu with recent order history
 - Live product catalogue with search, category filters and sorting
 - Stock-aware product cards, sold-out and low-stock states
 - Persistent shopping cart (local storage) with quantity controls
@@ -137,14 +141,14 @@ Then edit `.env`:
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/stockflow_pos
 NODE_ENV=development
-ADMIN_EMAIL=admin@example.com
+ADMIN_EMAIL=your-admin@gmail.com
 ADMIN_PASSWORD=ChangeMe123!
 APP_URL=http://localhost:5000
 STORE_FREE_SHIPPING_THRESHOLD=50
 STORE_SHIPPING_FEE=5
 ```
 
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` are only used when the `users` collection is empty. They create the first administrator automatically. After that, accounts are managed from the sign-up page and the admin panel.
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` do two things: they create the first administrator automatically when the `users` collection is empty, and they are the only credentials accepted by the **Admin sign up** form. Customer sign-up never accepts these fields and always creates a customer account.
 
 `APP_URL` controls the base URL used in password reset links. Set `TRUST_PROXY=true` when the app runs behind a reverse proxy so audit logs capture the real client IP.
 
@@ -283,27 +287,42 @@ Inventory and point of sale/
 
 Base URL: `/api`
 
-All routes except `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/health` and the public `/store/*` endpoints require a signed-in session cookie.
+All routes except the public auth endpoints, `/health`, `/store/products`, `/store/track` and the storefront sign-in/sign-up routes require a signed-in session cookie.
 
 ### Authentication
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `POST` | `/auth/register` | Create an account (first account becomes admin) |
-| `POST` | `/auth/login` | Sign in and receive a session cookie |
-| `POST` | `/auth/forgot-password` | Create a single-use password reset token |
+| `POST` | `/auth/customer/register` | Create a customer account and sign in |
+| `POST` | `/auth/customer/login` | Customer sign-in |
+| `POST` | `/auth/admin/register` | Create an admin using `ADMIN_EMAIL` + `ADMIN_PASSWORD` from `.env` |
+| `POST` | `/auth/admin/login` | Staff sign-in (admin, manager or cashier) |
+| `POST` | `/auth/forgot-password` | Create a single-use reset token (`audience: "customer"` or `"staff"`) |
 | `POST` | `/auth/reset-password` | Set a new password using a reset token |
 | `POST` | `/auth/logout` | Sign out and clear the session |
 | `GET` | `/auth/me` | Return the signed-in user |
-| `PATCH` | `/auth/profile` | Update name, email or password |
+| `PATCH` | `/auth/profile` | Update name, email, phone, address or password |
 
-Register body:
+`POST /auth/register` remains an alias for customer registration, and `POST /auth/login` remains an alias for staff login. Neither alias can create a staff account.
+
+Customer register body:
 
 ```json
 {
   "name": "Maya Patel",
   "email": "maya@shop.com",
   "password": "AtLeast8Chars"
+}
+```
+
+Admin register body (email and `adminPassword` must match `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`):
+
+```json
+{
+  "name": "Store Owner",
+  "email": "your-admin@gmail.com",
+  "password": "NewAdminPassword1!",
+  "adminPassword": "ChangeMe123!"
 }
 ```
 
@@ -383,15 +402,16 @@ The server uses the current product price from MongoDB, validates stock, decreme
 | `GET` | `/reports/summary` | Dashboard statistics and 7-day chart |
 | `GET` | `/reports/daily?date=YYYY-MM-DD` | Daily sales report |
 
-### Storefront (public)
+### Storefront
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/store/products` | Active products, categories and shipping rules |
-| `POST` | `/store/orders` | Place a storefront order (COD or demo card) |
-| `POST` | `/store/track` | Look up an order by number and email |
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/store/products` | Public | Active products, categories and shipping rules |
+| `POST` | `/store/orders` | Customer | Place a storefront order (COD or demo card) |
+| `GET` | `/store/orders` | Customer | List the signed-in customer's recent orders |
+| `POST` | `/store/track` | Public | Look up an order by number and email |
 
-Create-order body:
+The order email is always taken from the signed-in customer account, so it cannot be spoofed. Create-order body:
 
 ```json
 {
@@ -450,6 +470,7 @@ For `paymentMethod: "cod"` omit the `payment` object. Card payments use a demo g
 - **Storefront orders live in the `store_orders` collection** so they never collide with any legacy `orders` data already present in a database.
 - **Archiving a product** hides it from the POS and storefront but keeps historical sale/order records intact.
 - **Roles are enforced on the server**:
+  - `customer` — storefront account; can place and track their own orders, but cannot open any staff route.
   - `admin` — everything, including team management, audit logs and online orders.
   - `manager` — products, stock, sales, voiding sales and online orders.
   - `cashier` — POS sales, sales history, reports and receipts (view-only catalogue; no order admin or audit access).
@@ -459,7 +480,7 @@ For `paymentMethod: "cod"` omit the `payment` object. Card payments use a demo g
 - **Card payments are a demo gateway.** The server validates the number with the Luhn algorithm plus expiry and CVV, then returns a generated reference. No card details are stored. Replace `processCardPayment` in `orderController.js` with Stripe/PayPal for live payments.
 - **Audit logging never blocks the business operation.** If an audit write fails it is logged to the console and the request continues.
 - **Reports use the server's local calendar day** for daily boundaries. Set the process timezone (for example `TZ=Asia/Dhaka`) if you need a specific shop timezone.
-- **Currency is USD** in both frontends. Change the `Intl.NumberFormat` configuration in `public/js/utils.js` and `public/js/store.js` to use another currency.
+- **Currency is Bangladeshi Taka (৳)** in both frontends. Amounts are formatted by the `money` helper in `public/js/utils.js` and `public/js/store.js`.
 - Completed sales are included in reports; voided sales are excluded and counted separately.
 
 ---

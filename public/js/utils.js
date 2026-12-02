@@ -1,13 +1,15 @@
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const takaFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'BDT',
+  currencyDisplay: 'narrowSymbol',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-const compactCurrencyFormatter = new Intl.NumberFormat('en-US', {
+const compactTakaFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'BDT',
+  currencyDisplay: 'narrowSymbol',
   notation: 'compact',
   maximumFractionDigits: 1,
 });
@@ -16,11 +18,11 @@ const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
-export const money = (value) => currencyFormatter.format(Number(value) || 0);
+export const money = (value) => takaFormatter.format(Number(value) || 0);
 
 export const compactMoney = (value) => {
   const amount = Number(value) || 0;
-  return Math.abs(amount) < 1000 ? money(amount) : compactCurrencyFormatter.format(amount);
+  return Math.abs(amount) < 1000 ? money(amount) : compactTakaFormatter.format(amount);
 };
 
 export const formatNumber = (value) => numberFormatter.format(Number(value) || 0);

@@ -14,6 +14,8 @@ const state = {
   search: '',
   sort: 'featured',
   cart: new Map(),
+  customer: null,
+  pendingCheckout: false,
   meta: {
     freeShippingThreshold: 50,
     shippingFee: 5,
@@ -25,14 +27,15 @@ const state = {
    Helpers
    ========================================================= */
 
-const currency = new Intl.NumberFormat('en-US', {
+const taka = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'BDT',
+  currencyDisplay: 'narrowSymbol',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-const money = (value) => currency.format(Number(value) || 0);
+const money = (value) => taka.format(Number(value) || 0);
 
 const quantity = (value) => {
   const number = Number(value) || 0;
@@ -143,6 +146,539 @@ const cartSummary = () => {
 };
 
 /* =========================================================
+   Customer accounts
+   ========================================================= */
+
+const isCustomer = () => state.customer?.role === 'customer';
+
+const initials = (value) =>
+  String(value || '?')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join('')
+    .toUpperCase() || '?';
+
+const renderAccount = () => {
+  const customer = state.customer;
+  const label = $('#accountButtonLabel');
+  const avatar = $('#accountButtonAvatar');
+  const menu = $('#accountMenu');
+
+  if (!customer) {
+    label.textContent = 'Sign in';
+    avatar.innerHTML = `<svg class="icon"><use href="#i-user"></use></svg>`;
+    avatar.classList.remove('has-user');
+    menu.hidden = true;
+    $('#accountButton').setAttribute('aria-expanded', 'false');
+    return;
+  }
+
+  label.textContent = String(customer.name || customer.email || 'Account').split(' ')[0];
+  avatar.textContent = initials(customer.name || customer.email);
+  avatar.classList.add('has-user');
+  $('#accountAvatar').textContent = initials(customer.name || customer.email);
+  $('#accountName').textContent = customer.name || 'Customer';
+  $('#accountEmail').textContent = customer.email || '';
+};
+
+const loadCustomer = async () => {
+  try {
+    const response = await api.get('/auth/me');
+    state.customer = response.data?.role === 'customer' ? response.data : null;
+  } catch {
+    state.customer = null;
+  }
+
+  renderAccount();
+
+  if (state.customer?.email) {
+    const trackEmail = $('#trackEmail');
+    if (trackEmail && !trackEmail.value) trackEmail.value = state.customer.email;
+  }
+};
+
+const closeAccountMenu = () => {
+  $('#accountMenu').hidden = true;
+  $('#accountButton').setAttribute('aria-expanded', 'false');
+};
+
+const toggleAccountMenu = () => {
+  if (!isCustomer()) {
+    openCustomerAuth('login');
+    return;
+  }
+
+  const menu = $('#accountMenu');
+  const open = menu.hidden;
+  menu.hidden = !open;
+  $('#accountButton').setAttribute('aria-expanded', String(open));
+};
+
+const prefillCustomerFields = () => {
+  const emailInput = $('#customerEmail');
+  if (!emailInput) return;
+
+  if (!state.customer) {
+    emailInput.readOnly = false;
+    emailInput.title = '';
+    return;
+  }
+
+  emailInput.value = state.customer.email || '';
+  emailInput.readOnly = true;
+  emailInput.title = 'Orders are placed with your signed-in email address.';
+
+  const saved = readStorage(CUSTOMER_KEY, null) || {};
+  const fields = {
+    '#customerName': state.customer.name || saved.name,
+    '#customerPhone': state.customer.phone || saved.phone,
+    '#customerAddress': state.customer.address || saved.address,
+    '#customerCity': state.customer.city || saved.city,
+    '#customerPostal': state.customer.postalCode || saved.postalCode,
+  };
+
+  Object.entries(fields).forEach(([selector, value]) => {
+    const input = $(selector);
+    if (input && !input.value && value) input.value = value;
+  });
+};
+
+let pendingResetToken = '';
+
+const clearCustomerResetToken = () => {
+  pendingResetToken = '';
+  if (window.location.search) {
+    history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
+};
+
+const showCustomerAuthError = (message) => {
+  const box = $('#customerAuthError');
+  box.textContent = message;
+  box.classList.add('visible');
+};
+
+const clearCustomerAuthError = () => {
+  const box = $('#customerAuthError');
+  box.textContent = '';
+  box.classList.remove('visible');
+};
+
+const showCustomerAuthSuccess = (element, message) => {
+  element.textContent = message;
+  element.classList.add('visible');
+};
+
+const setCustomerAuthTab = (tab = 'login') => {
+  const panels = ['login', 'register', 'forgot', 'reset'];
+  const active = panels.includes(tab) ? tab : 'login';
+
+  $$('[data-customer-auth-tab]').forEach((button) => {
+    const selected = button.dataset.customerAuthTab === active;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-selected', String(selected));
+  });
+
+  $('#customerLoginForm').hidden = active !== 'login';
+  $('#customerRegisterForm').hidden = active !== 'register';
+  $('#customerForgotForm').hidden = active !== 'forgot';
+  $('#customerResetForm').hidden = active !== 'reset';
+
+  const headings = {
+    login: ['Welcome back', 'Sign in to place your order.'],
+    register: ['Create your account', 'Sign up to check out and track your orders.'],
+    forgot: ['Reset your password', 'We will create a secure, single-use reset link.'],
+    reset: ['Choose a new password', 'Finish resetting access to your account.'],
+  };
+  const [title, subtitle] = headings[active];
+  $('#customerAuthTitle').textContent = title;
+  $('#customerAuthSubtitle').textContent = subtitle;
+
+  clearCustomerAuthError();
+  $('#customerResetSuccess').classList.remove('visible');
+  $('#customerResetSuccess').textContent = '';
+  $('#customerForgotDelivery').hidden = true;
+
+  setTimeout(() => {
+    if (active === 'login') $('#customerLoginEmail')?.focus();
+    if (active === 'register') $('#customerRegisterName')?.focus();
+    if (active === 'forgot') $('#customerForgotEmail')?.focus();
+    if (active === 'reset') $('#customerResetPassword')?.focus();
+  }, 60);
+};
+
+const openCustomerAuth = (tab = 'login', message = '') => {
+  setCustomerAuthTab(tab);
+  if (message) showCustomerAuthError(message);
+  $('#customerAuthBackdrop').hidden = false;
+  document.body.classList.add('no-scroll');
+};
+
+const closeCustomerAuth = () => {
+  if ($('#customerAuthBackdrop').hidden) return;
+  $('#customerAuthBackdrop').hidden = true;
+  if ($('#myOrdersBackdrop').hidden && $('#checkoutBackdrop').hidden) {
+    document.body.classList.remove('no-scroll');
+  }
+};
+
+const finishCustomerAuth = (response) => {
+  state.customer = response.data;
+  renderAccount();
+  closeCustomerAuth();
+  showToast(response.message || 'You are signed in.');
+
+  if (state.pendingCheckout && state.cart.size) {
+    state.pendingCheckout = false;
+    openCheckout();
+  } else {
+    state.pendingCheckout = false;
+  }
+};
+
+const handleCustomerLogin = async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = $('#customerLoginSubmit');
+  const email = String(form.elements.namedItem('email').value || '').trim();
+  const password = String(form.elements.namedItem('password').value || '');
+
+  clearCustomerAuthError();
+
+  if (!email || !password) {
+    showCustomerAuthError('Enter your email and password.');
+    return;
+  }
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Signing in…';
+
+  try {
+    const response = await api.post('/auth/customer/login', { email, password });
+    form.reset();
+    finishCustomerAuth(response);
+  } catch (error) {
+    showCustomerAuthError(error.message || 'Could not sign in.');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+};
+
+const handleCustomerRegister = async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = $('#customerRegisterSubmit');
+  const name = String(form.elements.namedItem('name').value || '').trim();
+  const email = String(form.elements.namedItem('email').value || '').trim();
+  const password = String(form.elements.namedItem('password').value || '');
+  const confirmPassword = String(form.elements.namedItem('confirmPassword').value || '');
+
+  clearCustomerAuthError();
+
+  if (name.length < 2) {
+    showCustomerAuthError('Please enter your full name.');
+    return;
+  }
+  if (!email) {
+    showCustomerAuthError('Please enter your email address.');
+    return;
+  }
+  if (password.length < 8) {
+    showCustomerAuthError('Password must be at least 8 characters long.');
+    return;
+  }
+  if (password !== confirmPassword) {
+    showCustomerAuthError('The two passwords do not match.');
+    return;
+  }
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Creating account…';
+
+  try {
+    const response = await api.post('/auth/customer/register', { name, email, password });
+    form.reset();
+    finishCustomerAuth(response);
+  } catch (error) {
+    showCustomerAuthError(error.message || 'Could not create the account.');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+};
+
+const handleCustomerForgot = async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = $('#customerForgotSubmit');
+  const delivery = $('#customerForgotDelivery');
+  const link = $('#customerForgotLinkOut');
+  const email = String(form.elements.namedItem('email').value || '').trim();
+
+  clearCustomerAuthError();
+  delivery.hidden = true;
+  link.removeAttribute('href');
+  link.textContent = '';
+
+  if (!email) {
+    showCustomerAuthError('Enter the email address for your account.');
+    return;
+  }
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Creating link…';
+
+  try {
+    const response = await api.post('/auth/forgot-password', {
+      email,
+      audience: 'customer',
+    });
+    showToast(response.message || 'Reset link created.', 'info');
+
+    if (response.data?.resetUrl) {
+      link.href = response.data.resetUrl;
+      link.textContent = response.data.resetUrl;
+      delivery.hidden = false;
+    } else {
+      showCustomerAuthError(
+        'If that customer email exists, a reset link has been created.'
+      );
+    }
+  } catch (error) {
+    showCustomerAuthError(error.message || 'Could not create a reset link.');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+};
+
+const handleCustomerReset = async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = $('#customerResetSubmit');
+  const success = $('#customerResetSuccess');
+  const password = String(form.elements.namedItem('password').value || '');
+  const confirmPassword = String(form.elements.namedItem('confirmPassword').value || '');
+
+  clearCustomerAuthError();
+  success.classList.remove('visible');
+
+  if (!pendingResetToken) {
+    showCustomerAuthError('This reset link is missing or invalid. Request a new one.');
+    return;
+  }
+  if (password.length < 8) {
+    showCustomerAuthError('Password must be at least 8 characters long.');
+    return;
+  }
+  if (password !== confirmPassword) {
+    showCustomerAuthError('The two passwords do not match.');
+    return;
+  }
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Resetting…';
+
+  try {
+    const response = await api.post('/auth/reset-password', {
+      token: pendingResetToken,
+      password,
+    });
+    form.reset();
+    showCustomerAuthSuccess(
+      success,
+      response.message || 'Password reset. You can sign in now.'
+    );
+    showToast('Password reset. Sign in with your new password.');
+    clearCustomerResetToken();
+    setTimeout(() => setCustomerAuthTab('login'), 1400);
+  } catch (error) {
+    showCustomerAuthError(error.message || 'Could not reset the password.');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+};
+
+const handleCustomerSignOut = async () => {
+  closeAccountMenu();
+
+  try {
+    await api.post('/auth/logout');
+  } catch {
+    // The local session is cleared even if the server call fails.
+  }
+
+  state.customer = null;
+  state.pendingCheckout = false;
+  renderAccount();
+  const emailInput = $('#customerEmail');
+  emailInput.readOnly = false;
+  emailInput.value = '';
+  showToast('You have been signed out.', 'info');
+};
+
+const closeMyOrders = () => {
+  if ($('#myOrdersBackdrop').hidden) return;
+  $('#myOrdersBackdrop').hidden = true;
+  if ($('#customerAuthBackdrop').hidden && $('#checkoutBackdrop').hidden) {
+    document.body.classList.remove('no-scroll');
+  }
+};
+
+const orderStatusTone = (status) =>
+  ['pending', 'processing', 'shipped', 'completed', 'cancelled'].includes(status)
+    ? status
+    : 'pending';
+
+const openMyOrders = async () => {
+  closeAccountMenu();
+
+  if (!isCustomer()) {
+    openCustomerAuth('login');
+    return;
+  }
+
+  $('#myOrdersBackdrop').hidden = false;
+  document.body.classList.add('no-scroll');
+  $('#myOrdersList').innerHTML = '<p class="orders-empty">Loading your orders…</p>';
+
+  try {
+    const response = await api.get('/store/orders');
+    const orders = Array.isArray(response.data) ? response.data : [];
+
+    if (!orders.length) {
+      $('#myOrdersList').innerHTML = `
+        <div class="orders-empty">
+          <span>${icon('receipt')}</span>
+          <h3>No orders yet</h3>
+          <p>Your next order will appear here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    $('#myOrdersList').innerHTML = orders
+      .map((order) => {
+        const itemCount = (order.items || []).reduce(
+          (total, item) => total + Number(item.quantity || 0),
+          0
+        );
+        return `
+          <article class="order-card">
+            <div class="order-card-head">
+              <div>
+                <strong>${escapeHTML(order.orderNo)}</strong>
+                <span>${new Date(order.createdAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })} · ${quantity(itemCount)} item${itemCount === 1 ? '' : 's'}</span>
+              </div>
+              <span class="track-status ${orderStatusTone(order.status)}">${escapeHTML(
+                order.status
+              )}</span>
+            </div>
+            <div class="order-card-foot">
+              <span>${money(order.total)} · ${escapeHTML(order.paymentStatus)}</span>
+              <button class="link-button" type="button" data-track-order="${escapeHTML(
+                order.orderNo
+              )}">Track order</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  } catch (error) {
+    if (error.status === 401) {
+      state.customer = null;
+      renderAccount();
+      closeMyOrders();
+      openCustomerAuth('login', 'Your session expired. Please sign in again.');
+      return;
+    }
+    $('#myOrdersList').innerHTML = `<p class="orders-empty">${escapeHTML(
+      error.message || 'Could not load your orders.'
+    )}</p>`;
+  }
+};
+
+const openCustomerResetForm = (token) => {
+  pendingResetToken = String(token || '');
+  openCustomerAuth('reset');
+  $('#customerResetForm').reset();
+  $('#customerResetSuccess').classList.remove('visible');
+};
+
+const bindCustomerAuth = () => {
+  $$('[data-customer-auth-tab]').forEach((button) => {
+    button.addEventListener('click', () => {
+      clearCustomerResetToken();
+      setCustomerAuthTab(button.dataset.customerAuthTab);
+    });
+  });
+
+  $('#customerLoginForm').addEventListener('submit', handleCustomerLogin);
+  $('#customerRegisterForm').addEventListener('submit', handleCustomerRegister);
+  $('#customerForgotForm').addEventListener('submit', handleCustomerForgot);
+  $('#customerResetForm').addEventListener('submit', handleCustomerReset);
+
+  $('#customerForgotLink').addEventListener('click', () => {
+    clearCustomerResetToken();
+    const email = $('#customerLoginEmail').value.trim();
+    setCustomerAuthTab('forgot');
+    if (email) $('#customerForgotEmail').value = email;
+  });
+
+  $$('[data-customer-auth-back]').forEach((button) => {
+    button.addEventListener('click', () => {
+      clearCustomerResetToken();
+      setCustomerAuthTab('login');
+    });
+  });
+
+  $('#closeCustomerAuth').addEventListener('click', closeCustomerAuth);
+  $('#customerAuthBackdrop').addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) closeCustomerAuth();
+  });
+
+  $('#accountButton').addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleAccountMenu();
+  });
+  $('#accountMenu').addEventListener('click', (event) => event.stopPropagation());
+  document.addEventListener('click', closeAccountMenu);
+
+  $('#accountSignOut').addEventListener('click', handleCustomerSignOut);
+  $('#myOrdersButton').addEventListener('click', openMyOrders);
+
+  $('#closeMyOrders').addEventListener('click', closeMyOrders);
+  $('#myOrdersBackdrop').addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) closeMyOrders();
+  });
+  $('#myOrdersList').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-track-order]');
+    if (!button) return;
+    closeMyOrders();
+    $('#trackOrderNo').value = button.dataset.trackOrder;
+    $('#trackEmail').value = state.customer?.email || $('#trackEmail').value;
+    $('#track').scrollIntoView({ behavior: 'smooth' });
+  });
+};
+
+/* =========================================================
    Header & shared chrome
    ========================================================= */
 
@@ -184,6 +720,9 @@ const bindChrome = () => {
       closeConfirmation();
       closeCheckout();
       closeCart();
+      closeMyOrders();
+      closeCustomerAuth();
+      closeAccountMenu();
     }
   });
 };
@@ -211,6 +750,13 @@ const openCheckout = () => {
     return;
   }
 
+  if (!isCustomer()) {
+    state.pendingCheckout = true;
+    closeCart();
+    openCustomerAuth('login', 'Sign in or create a customer account to place your order.');
+    return;
+  }
+
   closeCart();
   renderCheckoutSummary();
   $('#checkoutError').classList.remove('visible');
@@ -228,6 +774,7 @@ const openCheckout = () => {
     if (saved.postalCode) $('#customerPostal').value = saved.postalCode;
   }
 
+  prefillCustomerFields();
   setTimeout(() => $('#customerName').focus(), 150);
 };
 
@@ -610,6 +1157,13 @@ const submitOrder = async (event) => {
   event.preventDefault();
   clearCheckoutError();
 
+  if (!isCustomer()) {
+    state.pendingCheckout = true;
+    closeCheckout();
+    openCustomerAuth('login', 'Sign in or create a customer account to place your order.');
+    return;
+  }
+
   const lines = cartLines();
   if (!lines.length) {
     showCheckoutError('Your cart is empty. Add a product before placing an order.');
@@ -619,7 +1173,7 @@ const submitOrder = async (event) => {
   const value = (selector) => String($(selector).value || '').trim();
   const customer = {
     name: value('#customerName'),
-    email: value('#customerEmail'),
+    email: state.customer.email,
     phone: value('#customerPhone'),
     address: value('#customerAddress'),
     city: value('#customerCity'),
@@ -706,9 +1260,19 @@ const submitOrder = async (event) => {
     showConfirmation(order);
     loadProducts();
   } catch (error) {
-    showCheckoutError(error.message || 'Could not place the order. Please try again.');
     button.disabled = false;
     button.innerHTML = originalLabel;
+
+    if (error.status === 401) {
+      state.customer = null;
+      state.pendingCheckout = true;
+      renderAccount();
+      closeCheckout();
+      openCustomerAuth('login', 'Your session expired. Please sign in to place your order.');
+      return;
+    }
+
+    showCheckoutError(error.message || 'Could not place the order. Please try again.');
 
     if (error.status === 409) {
       loadProducts();
@@ -920,12 +1484,14 @@ const bindCheckout = () => {
   });
 };
 
-const boot = () => {
+const boot = async () => {
   state.cart = loadCart();
   setPaymentMethod('card');
   bindChrome();
   bindCatalogue();
   bindCheckout();
+  bindCustomerAuth();
+  renderAccount();
 
   const lastOrder = readStorage(LAST_ORDER_KEY, null);
   if (lastOrder?.orderNo) {
@@ -933,7 +1499,13 @@ const boot = () => {
     $('#trackEmail').value = lastOrder.email || '';
   }
 
+  const resetToken = new URLSearchParams(window.location.search).get('resetToken');
+
   renderCart();
+  await loadCustomer();
+
+  if (resetToken) openCustomerResetForm(resetToken);
+
   loadProducts();
 };
 

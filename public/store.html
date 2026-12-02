@@ -90,11 +90,27 @@
         <circle cx="12" cy="12" r="9" />
         <path d="M12 8v5M12 16h.01" />
       </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 8-8M17 4l3 3M15 6l2 2" />
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" />
+        <path d="M15 8l4 4-4 4M9 12h10" />
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+        <path d="M9 8h6M9 12h6M9 16h4" />
+      </symbol>
     </svg>
 
     <div class="announcement">
       <span class="announcement-dot"></span>
-      <span id="announcementText">Free delivery on orders over $50 · Secure checkout</span>
+      <span id="announcementText">Free delivery on orders over ৳50 · Secure checkout</span>
       <a href="#track">Track an order <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
     </div>
 
@@ -121,8 +137,35 @@
             <input id="headerSearch" type="search" placeholder="Search the store…" autocomplete="off" />
           </label>
 
+          <div class="account-wrap">
+            <button class="account-button" type="button" id="accountButton" aria-haspopup="true" aria-expanded="false" title="Customer account">
+              <span class="account-avatar" id="accountButtonAvatar">
+                <svg class="icon"><use href="#i-user"></use></svg>
+              </span>
+              <span id="accountButtonLabel">Sign in</span>
+            </button>
+
+            <div class="account-menu" id="accountMenu" hidden>
+              <div class="account-menu-head">
+                <span class="account-avatar large" id="accountAvatar">?</span>
+                <div>
+                  <strong id="accountName">Customer</strong>
+                  <span id="accountEmail"></span>
+                </div>
+              </div>
+              <button class="account-menu-item" type="button" id="myOrdersButton">
+                <svg class="icon"><use href="#i-receipt"></use></svg>
+                My orders
+              </button>
+              <button class="account-menu-item danger" type="button" id="accountSignOut">
+                <svg class="icon"><use href="#i-logout"></use></svg>
+                Sign out
+              </button>
+            </div>
+          </div>
+
           <a class="staff-link" href="/" title="Staff &amp; admin sign in">
-            <svg class="icon"><use href="#i-user"></use></svg>
+            <svg class="icon"><use href="#i-shield"></use></svg>
             <span>Staff</span>
           </a>
 
@@ -156,7 +199,7 @@
               </a>
             </div>
             <div class="hero-trust">
-              <span><svg class="icon"><use href="#i-truck"></use></svg> Free over $50</span>
+              <span><svg class="icon"><use href="#i-truck"></use></svg> Free over ৳50</span>
               <span><svg class="icon"><use href="#i-shield"></use></svg> Secure checkout</span>
               <span><svg class="icon"><use href="#i-check"></use></svg> Live stock</span>
             </div>
@@ -174,7 +217,7 @@
                 <strong>Signature roast</strong>
                 <div class="hero-card-meta">
                   <span>Freshly packed</span>
-                  <span class="hero-price">$24.50</span>
+                  <span class="hero-price">৳24.50</span>
                 </div>
               </div>
             </div>
@@ -204,7 +247,7 @@
         <div class="container trust-grid">
           <article class="trust-item">
             <span class="trust-icon"><svg class="icon"><use href="#i-truck"></use></svg></span>
-            <div><strong>Free local delivery</strong><span>On every order over $50</span></div>
+            <div><strong>Free local delivery</strong><span>On every order over ৳50</span></div>
           </article>
           <article class="trust-item">
             <span class="trust-icon"><svg class="icon"><use href="#i-shield"></use></svg></span>
@@ -384,10 +427,10 @@
       </div>
 
       <div class="drawer-footer" id="drawerFooter">
-        <div class="drawer-line"><span>Subtotal</span><strong id="drawerSubtotal">$0.00</strong></div>
-        <div class="drawer-line"><span>Shipping</span><strong id="drawerShipping">$0.00</strong></div>
+        <div class="drawer-line"><span>Subtotal</span><strong id="drawerSubtotal">৳0.00</strong></div>
+        <div class="drawer-line"><span>Shipping</span><strong id="drawerShipping">৳0.00</strong></div>
         <p class="drawer-note" id="drawerShippingNote"></p>
-        <div class="drawer-line total"><span>Total</span><strong id="drawerTotal">$0.00</strong></div>
+        <div class="drawer-line total"><span>Total</span><strong id="drawerTotal">৳0.00</strong></div>
         <button class="btn btn-primary btn-lg btn-block" type="button" id="checkoutButton">
           Checkout
           <svg class="icon"><use href="#i-arrow-right"></use></svg>
@@ -507,7 +550,7 @@
 
             <button class="btn btn-primary btn-lg btn-block place-order" type="submit" id="placeOrderButton">
               Place order
-              <span id="placeOrderTotal">$0.00</span>
+              <span id="placeOrderTotal">৳0.00</span>
             </button>
             <p class="checkout-terms">By placing this order you agree to our demo delivery terms.</p>
           </form>
@@ -516,12 +559,12 @@
             <h3>Order summary</h3>
             <div class="checkout-summary-items" id="checkoutSummaryItems"></div>
             <div class="checkout-summary-totals">
-              <div><span>Subtotal</span><strong id="checkoutSubtotal">$0.00</strong></div>
-              <div><span>Shipping</span><strong id="checkoutShipping">$0.00</strong></div>
-              <div class="grand"><span>Total</span><strong id="checkoutTotal">$0.00</strong></div>
+              <div><span>Subtotal</span><strong id="checkoutSubtotal">৳0.00</strong></div>
+              <div><span>Shipping</span><strong id="checkoutShipping">৳0.00</strong></div>
+              <div class="grand"><span>Total</span><strong id="checkoutTotal">৳0.00</strong></div>
             </div>
             <div class="checkout-perks">
-              <span><svg class="icon"><use href="#i-truck"></use></svg> Free delivery over $50</span>
+              <span><svg class="icon"><use href="#i-truck"></use></svg> Free delivery over ৳50</span>
               <span><svg class="icon"><use href="#i-shield"></use></svg> Secure checkout</span>
               <span><svg class="icon"><use href="#i-package"></use></svg> Live stock held for you</span>
             </div>
@@ -538,7 +581,7 @@
         <p class="confirmation-copy" id="confirmationCopy">We are preparing your order now.</p>
         <div class="confirmation-card">
           <div><span>Order number</span><strong id="confirmationOrderNo">—</strong></div>
-          <div><span>Total paid</span><strong id="confirmationTotal">$0.00</strong></div>
+          <div><span>Total paid</span><strong id="confirmationTotal">৳0.00</strong></div>
           <div><span>Payment</span><strong id="confirmationPayment">—</strong></div>
           <div><span>Delivery</span><strong id="confirmationStatus">Pending</strong></div>
         </div>
@@ -549,6 +592,146 @@
         <button class="btn btn-primary btn-block" type="button" id="confirmationClose">
           Continue shopping
         </button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="customerAuthBackdrop" hidden>
+      <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="customerAuthTitle">
+        <div class="auth-modal-head">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Customer account</span>
+            <h2 id="customerAuthTitle">Welcome back</h2>
+            <p id="customerAuthSubtitle">Sign in to place your order.</p>
+          </div>
+          <button class="icon-button" type="button" id="closeCustomerAuth" aria-label="Close sign in">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Customer authentication">
+          <button class="auth-tab active" type="button" data-customer-auth-tab="login" role="tab" aria-selected="true">
+            Sign in
+          </button>
+          <button class="auth-tab" type="button" data-customer-auth-tab="register" role="tab" aria-selected="false">
+            Create account
+          </button>
+        </div>
+
+        <div class="form-alert" id="customerAuthError"></div>
+
+        <form class="auth-form" id="customerLoginForm" novalidate>
+          <label class="field">
+            <span>Email address</span>
+            <input id="customerLoginEmail" name="email" type="email" autocomplete="email"
+              placeholder="you@example.com" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="customerLoginPassword" name="password" type="password"
+              autocomplete="current-password" placeholder="Your password" required />
+          </label>
+          <div class="auth-form-row">
+            <span class="auth-hint-left">Customers only</span>
+            <button class="link-button" type="button" id="customerForgotLink">Forgot password?</button>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="customerLoginSubmit">
+            Sign in
+          </button>
+          <p class="auth-hint">You need an account to check out. Your cart is saved while you sign in.</p>
+        </form>
+
+        <form class="auth-form" id="customerRegisterForm" hidden novalidate>
+          <label class="field">
+            <span>Full name</span>
+            <input id="customerRegisterName" name="name" type="text" autocomplete="name"
+              maxlength="80" placeholder="Maya Patel" required />
+          </label>
+          <label class="field">
+            <span>Email address</span>
+            <input id="customerRegisterEmail" name="email" type="email" autocomplete="email"
+              placeholder="you@example.com" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="customerRegisterPassword" name="password" type="password"
+              autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <input id="customerRegisterConfirm" name="confirmPassword" type="password"
+              autocomplete="new-password" minlength="8" placeholder="Repeat your password" required />
+          </label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="customerRegisterSubmit">
+            Create account
+          </button>
+          <p class="auth-hint">Customer accounts can place orders and track them from this store.</p>
+        </form>
+
+        <form class="auth-form" id="customerForgotForm" hidden novalidate>
+          <p class="auth-form-copy">
+            Enter the email address linked to your customer account and we will create a
+            single-use password reset link.
+          </p>
+          <label class="field">
+            <span>Email address</span>
+            <input id="customerForgotEmail" name="email" type="email" autocomplete="email"
+              placeholder="you@example.com" required />
+          </label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="customerForgotSubmit">
+            Create reset link
+          </button>
+          <div class="reset-delivery" id="customerForgotDelivery" hidden>
+            <p>
+              <strong>Development reset link</strong>
+              No email provider is configured, so use the link below. It expires in
+              30 minutes and works once.
+            </p>
+            <a class="reset-delivery-link" id="customerForgotLinkOut" href="#"></a>
+          </div>
+          <button class="link-button auth-back" type="button" data-customer-auth-back>
+            Back to sign in
+          </button>
+        </form>
+
+        <form class="auth-form" id="customerResetForm" hidden novalidate>
+          <div class="form-success" id="customerResetSuccess"></div>
+          <p class="auth-form-copy">
+            Choose a new password for your customer account. Other signed-in devices will
+            be signed out.
+          </p>
+          <label class="field">
+            <span>New password</span>
+            <input id="customerResetPassword" name="password" type="password"
+              autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+          </label>
+          <label class="field">
+            <span>Confirm new password</span>
+            <input id="customerResetConfirm" name="confirmPassword" type="password"
+              autocomplete="new-password" minlength="8" placeholder="Repeat your new password" required />
+          </label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="customerResetSubmit">
+            Reset password
+          </button>
+          <button class="link-button auth-back" type="button" data-customer-auth-back>
+            Back to sign in
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="myOrdersBackdrop" hidden>
+      <div class="orders-modal" role="dialog" aria-modal="true" aria-labelledby="myOrdersTitle">
+        <div class="auth-modal-head">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Your account</span>
+            <h2 id="myOrdersTitle">My orders</h2>
+            <p>Track your recent storefront orders.</p>
+          </div>
+          <button class="icon-button" type="button" id="closeMyOrders" aria-label="Close my orders">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+        <div class="orders-list" id="myOrdersList"></div>
       </div>
     </div>
 

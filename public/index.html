@@ -79,9 +79,6 @@
         <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
         <path d="M3 3v5h5" />
       </symbol>
-      <symbol id="i-dollar" viewBox="0 0 24 24">
-        <path d="M12 2v20M17 6.5C16 5 14.5 4 12 4S8 5.4 8 8s2 3.5 4 4 4 1.3 4 4-1.8 4-4 4-4-1.1-5-2.5" />
-      </symbol>
       <symbol id="i-card" viewBox="0 0 24 24">
         <rect x="2" y="5" width="20" height="14" rx="3" />
         <path d="M2 10h20M6 15h3" />
@@ -236,7 +233,7 @@
               Sign in
             </button>
             <button class="auth-tab" type="button" data-auth-tab="register" role="tab" aria-selected="false">
-              Create account
+              Admin sign up
             </button>
           </div>
 
@@ -265,7 +262,7 @@
             <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginSubmit">
               Sign in
             </button>
-            <p class="auth-hint">Administrators sign in here to unlock the <strong>Admin panel</strong> and <strong>Audit logs</strong>. Use an administrator account created during setup, or one promoted by an existing admin.</p>
+            <p class="auth-hint">Staff sign in here to unlock the dashboard. Customers sign in on the <a class="auth-store-link" href="/store.html">storefront</a> instead.</p>
             <p class="auth-hint"><a class="auth-store-link" href="/store.html"><svg class="icon"><use href="#i-globe"></use></svg> Visit the customer storefront</a></p>
           </form>
 
@@ -303,10 +300,19 @@
                   minlength="8" placeholder="Repeat your password" required />
               </div>
             </div>
+            <div class="form-field">
+              <label for="registerAdminPassword">Admin password from .env</label>
+              <div class="input-with-icon">
+                <svg class="icon"><use href="#i-key"></use></svg>
+                <input id="registerAdminPassword" name="adminPassword" type="password" autocomplete="off"
+                  placeholder="ADMIN_PASSWORD value" required />
+              </div>
+            </div>
             <button class="btn btn-primary btn-lg btn-block" type="submit" id="registerSubmit">
-              Create account
+              Create admin account
             </button>
-            <p class="auth-hint">The first account becomes the administrator. Later sign-ups start with cashier access and can be promoted from the admin panel.</p>
+            <p class="auth-hint">Admin sign-up only works with the <strong>ADMIN_EMAIL</strong> and <strong>ADMIN_PASSWORD</strong> configured in the <code>.env</code> file. Team members are added by an existing admin.</p>
+            <p class="auth-hint"><a class="auth-store-link" href="/store.html"><svg class="icon"><use href="#i-globe"></use></svg> Customer? Sign in on the storefront</a></p>
           </form>
 
           <form id="forgotForm" class="auth-form" hidden novalidate>
@@ -590,12 +596,12 @@
                 <div class="cart-summary">
                   <div class="summary-row">
                     <span>Subtotal</span>
-                    <strong id="cartSubtotal">$0.00</strong>
+                    <strong id="cartSubtotal">৳0.00</strong>
                   </div>
                   <div class="summary-row summary-input-row">
                     <label for="cartDiscount">Discount</label>
                     <div class="mini-input">
-                      <span>$</span>
+                      <span>৳</span>
                       <input
                         type="number"
                         id="cartDiscount"
@@ -623,11 +629,11 @@
                   </div>
                   <div class="summary-row muted-row">
                     <span>Tax</span>
-                    <span id="cartTax">$0.00</span>
+                    <span id="cartTax">৳0.00</span>
                   </div>
                   <div class="summary-row total-row">
                     <span>Total</span>
-                    <strong id="cartTotal">$0.00</strong>
+                    <strong id="cartTotal">৳0.00</strong>
                   </div>
                 </div>
 
@@ -651,7 +657,7 @@
 
                 <button class="btn btn-primary btn-lg charge-btn" type="button" id="chargeBtn">
                   <svg class="icon"><use href="#i-receipt"></use></svg>
-                  Charge <span id="chargeAmount">$0.00</span>
+                  Charge <span id="chargeAmount">৳0.00</span>
                 </button>
               </aside>
             </div>

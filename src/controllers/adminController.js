@@ -30,8 +30,8 @@ const getOverview = asyncHandler(async (req, res) => {
     onlineRevenue,
     totalAuditLogs,
   ] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ isActive: true }),
+    User.countDocuments({ role: { $in: ['admin', 'manager', 'cashier'] } }),
+    User.countDocuments({ role: { $in: ['admin', 'manager', 'cashier'] }, isActive: true }),
     User.countDocuments({ role: 'admin', isActive: true }),
     User.countDocuments({ role: 'manager', isActive: true }),
     User.countDocuments({ role: 'cashier', isActive: true }),

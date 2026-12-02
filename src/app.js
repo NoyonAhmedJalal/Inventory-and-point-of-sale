@@ -55,9 +55,13 @@ app.use('/api/users', requireAuth, requireRole('admin'), userRoutes);
 app.use('/api/admin', requireAuth, requireRole('admin'), adminRoutes);
 app.use('/api/audit-logs', requireAuth, requireRole('admin'), auditRoutes);
 app.use('/api/orders', requireAuth, requireRole('admin', 'manager'), orderRoutes);
-app.use('/api/products', requireAuth, productRoutes);
-app.use('/api/sales', requireAuth, saleRoutes);
-app.use('/api/reports', requireAuth, reportRoutes);
+
+// Staff-only routes. Customers have their own storefront API and must never
+// reach POS, catalogue management, sales or reporting endpoints.
+const staffOnly = requireRole('admin', 'manager', 'cashier');
+app.use('/api/products', requireAuth, staffOnly, productRoutes);
+app.use('/api/sales', requireAuth, staffOnly, saleRoutes);
+app.use('/api/reports', requireAuth, staffOnly, reportRoutes);
 
 app.use(express.static(publicDir, { extensions: ['html'] }));
 

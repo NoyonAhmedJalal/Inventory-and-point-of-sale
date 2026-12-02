@@ -245,6 +245,14 @@ const boot = async () => {
 
   try {
     const response = await api.get('/auth/me');
+
+    if (!['admin', 'manager', 'cashier'].includes(response.data?.role)) {
+      showAuthScreen(
+        'Customer accounts cannot open the staff dashboard. Please use the storefront to shop.'
+      );
+      return;
+    }
+
     state.user = response.data;
     enterApp();
   } catch {
@@ -425,8 +433,11 @@ const setAuthTab = (tab = 'login') => {
   $('#resetForm').hidden = active !== 'reset';
 
   const headings = {
-    login: ['Welcome back', 'Sign in to your StockFlow workspace.'],
-    register: ['Create your account', 'Set up access for you or a teammate.'],
+    login: ['Staff sign in', 'Sign in to your StockFlow workspace.'],
+    register: [
+      'Create the admin account',
+      'Use the admin email and password configured in .env.',
+    ],
     forgot: ['Reset your password', 'We will create a secure, single-use reset link.'],
     reset: ['Choose a new password', 'Finish resetting access to your account.'],
   };
@@ -495,7 +506,7 @@ const handleLogin = async (event) => {
   button.textContent = 'Signing in…';
 
   try {
-    const response = await api.post('/auth/login', { email, password });
+    const response = await api.post('/auth/admin/login', { email, password });
     form.reset();
     button.disabled = false;
     button.textContent = originalLabel;
@@ -521,6 +532,9 @@ const handleRegister = async (event) => {
   const email = String(form.elements.namedItem('email').value || '').trim();
   const password = String(form.elements.namedItem('password').value || '');
   const confirmPassword = String(form.elements.namedItem('confirmPassword').value || '');
+  const adminPassword = String(
+    form.elements.namedItem('adminPassword')?.value || ''
+  );
 
   hideFormError(errorBox);
 
@@ -529,7 +543,7 @@ const handleRegister = async (event) => {
     return;
   }
   if (!email) {
-    showFormError(errorBox, 'Please enter your email address.');
+    showFormError(errorBox, 'Please enter the administrator email from .env.');
     return;
   }
   if (password.length < 8) {
@@ -540,13 +554,22 @@ const handleRegister = async (event) => {
     showFormError(errorBox, 'The two passwords do not match.');
     return;
   }
+  if (!adminPassword) {
+    showFormError(errorBox, 'Enter the administrator password from .env.');
+    return;
+  }
 
   const originalLabel = button.textContent;
   button.disabled = true;
-  button.textContent = 'Creating account…';
+  button.textContent = 'Creating admin account…';
 
   try {
-    const response = await api.post('/auth/register', { name, email, password });
+    const response = await api.post('/auth/admin/register', {
+      name,
+      email,
+      password,
+      adminPassword,
+    });
     form.reset();
     button.disabled = false;
     button.textContent = originalLabel;
@@ -824,7 +847,7 @@ const renderDashboard = (data) => {
     <div class="stat-grid">
       <article class="stat-card tone-teal">
         <div class="stat-top">
-          <span class="stat-icon">${icon('dollar')}</span>
+          <span class="stat-icon">${icon('cash')}</span>
           <span class="trend ${trendClass}">${icon('trend')}${trendText}</span>
         </div>
         <span class="stat-label">Today's revenue</span>
@@ -2620,7 +2643,7 @@ const renderAdminPanel = () => {
 
       <article class="stat-card tone-rose">
         <div class="stat-top">
-          <span class="stat-icon">${icon('dollar')}</span>
+          <span class="stat-icon">${icon('cash')}</span>
         </div>
         <span class="stat-label">Today's revenue</span>
         <strong class="stat-value">${money(overview.sales.todayRevenue)}</strong>
@@ -2637,7 +2660,7 @@ const renderAdminPanel = () => {
         <strong>${formatNumber(overview.orders?.pending || 0)}</strong>
       </a>
       <span class="mini-stat">
-        ${icon('dollar')} Online revenue today
+        ${icon('cash')} Online revenue today
         <strong>${money(overview.orders?.todayRevenue || 0)}</strong>
       </span>
       <a class="mini-stat" href="#audit" data-go-view="audit">
@@ -3005,7 +3028,7 @@ const renderOrderStats = (summary) => {
     <span class="mini-stat"><span class="dot"></span>Paid revenue <strong>${money(
       summary.paidRevenue
     )}</strong></span>
-    <span class="mini-stat">${icon('dollar')} Order revenue <strong>${money(
+    <span class="mini-stat">${icon('cash')} Order revenue <strong>${money(
       summary.revenue
     )}</strong></span>
   `;

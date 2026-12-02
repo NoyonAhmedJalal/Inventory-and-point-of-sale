@@ -154,7 +154,7 @@ const products = [
     description: 'Stainless steel straws with cleaning brush.',
   },
   {
-    name: 'Gift Card $25',
+    name: 'Gift Card ৳25',
     sku: 'MER-004',
     category: 'Merchandise',
     unit: 'pcs',

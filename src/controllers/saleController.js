@@ -198,7 +198,7 @@ const createSale = asyncHandler(async (req, res) => {
     action: 'sale.create',
     entityType: 'Sale',
     entityId: sale._id,
-    description: `Sale ${sale.invoiceNo} completed for $${round2(sale.total).toFixed(2)}`,
+    description: `Sale ${sale.invoiceNo} completed for ৳${round2(sale.total).toFixed(2)}`,
     metadata: {
       invoiceNo: sale.invoiceNo,
       total: sale.total,

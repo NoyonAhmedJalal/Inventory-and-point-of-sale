@@ -15,7 +15,7 @@ const ensureInitialAdmin = async () => {
 
   if (!email || !password) {
     console.warn(
-      '[auth] no users exist yet; the first account created from the sign-up page will become the administrator'
+      '[auth] no users exist yet; set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create the administrator'
     );
     return;
   }

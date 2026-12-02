@@ -24,11 +24,35 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['admin', 'manager', 'cashier'],
-        message: 'Role must be admin, manager or cashier.',
+        values: ['admin', 'manager', 'cashier', 'customer'],
+        message: 'Role must be admin, manager, cashier or customer.',
       },
-      default: 'cashier',
+      default: 'customer',
       index: true,
+    },
+    phone: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [30, 'Phone cannot exceed 30 characters.'],
+    },
+    address: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [220, 'Address cannot exceed 220 characters.'],
+    },
+    city: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [80, 'City cannot exceed 80 characters.'],
+    },
+    postalCode: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [20, 'Postal code cannot exceed 20 characters.'],
     },
     isActive: {
       type: Boolean,

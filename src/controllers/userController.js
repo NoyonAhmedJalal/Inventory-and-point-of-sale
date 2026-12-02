@@ -11,7 +11,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
 const listUsers = asyncHandler(async (req, res) => {
-  const users = await User.find()
+  // Customers have their own sign-in flow and are not part of team management.
+  const users = await User.find({ role: { $in: ROLES } })
     .sort({ createdAt: 1 })
     .limit(500)
     .lean();

@@ -71,7 +71,7 @@ NODE_ENV=development
 TRUST_PROXY=
 APP_URL=http://localhost:5000
 
-ADMIN_EMAIL=admin@example.com
+ADMIN_EMAIL=your-admin@gmail.com
 ADMIN_PASSWORD=ChangeMe123!
 
 STORE_FREE_SHIPPING_THRESHOLD=50
@@ -95,8 +95,8 @@ Remember to add your current IP address to the Atlas network access list.
 | `NODE_ENV` | No | `development` or `production` |
 | `TRUST_PROXY` | No | `true` or a hop count when behind a reverse proxy |
 | `APP_URL` | No | Public base URL used in password reset links |
-| `ADMIN_EMAIL` | No | Bootstrap admin email, used only when no users exist |
-| `ADMIN_PASSWORD` | No | Bootstrap admin password, used only when no users exist |
+| `ADMIN_EMAIL` | For admin sign-up | Admin email; also bootstraps the first admin when no users exist |
+| `ADMIN_PASSWORD` | For admin sign-up | Admin password; also bootstraps the first admin when no users exist |
 | `STORE_FREE_SHIPPING_THRESHOLD` | No | Subtotal that unlocks free delivery (default `50`) |
 | `STORE_SHIPPING_FEE` | No | Delivery fee below the threshold (default `5`) |
 
@@ -178,22 +178,27 @@ Open:
 
 ## 8. Create the first administrator
 
-There are two ways to create the first admin.
+There are two ways to create the first admin. Both use `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 
 ### Option A — bootstrap credentials
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` **before the first start**. When the `users` collection is empty, the app creates that administrator automatically.
 
-### Option B — first sign-up
+### Option B — Admin sign up
 
-With no bootstrap credentials, the first account created from the **Create account** tab becomes the administrator. Later sign-ups start as `cashier`.
+Open the staff page and choose **Admin sign up**. Enter the same `ADMIN_EMAIL` as the email and the `ADMIN_PASSWORD` value in the **Admin password from .env** field. No other email or passcode can create an administrator.
 
 Sign in with the admin account, then use the **Admin panel** to create manager and cashier accounts.
+
+### Customer accounts
+
+Customers use the separate **Sign in / Create account** controls on `/store.html`. Customer accounts cannot open the staff dashboard, admin panel or audit logs, and a customer must be signed in before placing an order.
 
 ### Roles
 
 | Role | Can do |
 | --- | --- |
+| `customer` | Sign in to the storefront, place orders and view their own order history |
 | `admin` | Everything: team accounts, roles, audit logs, products, stock, sales, voids, online orders |
 | `manager` | Products, stock, sales, voids and online orders |
 | `cashier` | POS sales, sales history, reports and receipts; view-only catalogue |
@@ -211,10 +216,11 @@ Role checks run on the server, not just in the browser.
 5. Open **Sales History** and confirm the sale appears.
 6. Open **Daily Report** and confirm today's totals.
 7. Open `http://localhost:5000/store.html` in a new tab.
-8. Add a product to the cart and complete a checkout with **Cash on delivery**.
-9. In the dashboard, open **Orders** and confirm the online order appears.
-10. Open **Audit logs** and confirm sign-in, sale and order entries were recorded.
-11. Sign out and use **Forgot password?** to exercise the reset flow.
+8. Add a product to the cart, click **Checkout** and confirm the customer sign-in prompt appears.
+9. Create a customer account, complete a checkout with **Cash on delivery**, and confirm the order succeeds.
+10. In the dashboard, open **Orders** and confirm the online order appears.
+11. Open **Audit logs** and confirm sign-in, sale and order entries were recorded.
+12. Sign out and use **Forgot password?** to exercise the reset flow.
 
 ---
 
